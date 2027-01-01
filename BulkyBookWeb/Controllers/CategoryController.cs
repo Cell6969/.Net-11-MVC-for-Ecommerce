@@ -2,7 +2,7 @@ using BulkyBook.Business.Services.IServices;
 using BulkyBook.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BulkyBook.Controllers
+namespace BulkyBookWeb.Controllers
 {
     public class CategoryController : Controller
     {
