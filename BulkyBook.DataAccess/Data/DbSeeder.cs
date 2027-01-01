@@ -1,8 +1,9 @@
 using System;
 using BulkyBook.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace BulkyBook.Data;
+namespace BulkyBook.DataAccess.Data;
 
 public class DbSeeder
 {
