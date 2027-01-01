@@ -1,24 +1,24 @@
-using BulkyBook.DataAccess.Data;
+using BulkyBook.Business.Services.IServices;
 using BulkyBook.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace BulkyBook.Controllers
 {
     public class CategoryController : Controller
     {
-        private readonly AppDbContext _context;
+
+        private readonly ICategoryServices _categoryServices;
 
         // Set constructor
-        public CategoryController(AppDbContext context)
+        public CategoryController(ICategoryServices categoryServices)
         {
-            _context = context;
+            _categoryServices = categoryServices;
         }
 
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var categories = _context.Categories.ToList();
+            var categories = await _categoryServices.GetAllCategoriesAsync();
             return View("Index", categories);
         }
 
@@ -31,18 +31,17 @@ namespace BulkyBook.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName("Create")]
-        public IActionResult CreateSave(Category category)
+        public async Task<IActionResult> CreateSave(Category category)
         {
 
-            if (!String.IsNullOrEmpty(category.Name) && _context.Categories.Any(c => c.Name.ToLower() == category.Name.ToLower()))
+            if (!String.IsNullOrEmpty(category.Name) && (await _categoryServices.IsCategoryNameExistsAsync(category.Name)))
             {
                 ModelState.AddModelError("", "Category Name already Exists");
             }
 
             if (ModelState.IsValid)
             {
-                _context.Categories.Add(category);
-                _context.SaveChanges();
+                await _categoryServices.CreateCategoryAsync(category);
                 TempData["success"] = "Successfully create category";
                 return RedirectToAction("Index");
             }
@@ -50,14 +49,14 @@ namespace BulkyBook.Controllers
         }
 
         [HttpGet]
-        public IActionResult Update(int? id)
+        public async Task<IActionResult> Update(int? id)
         {
 
             if (id == null || id < 1)
             {
                 return NotFound();
             }
-            var category = _context.Categories.Find(id);
+            var category = await _categoryServices.FindCategoryAsync(id.Value);
             if (category == null)
             {
                 return NotFound();
@@ -69,17 +68,16 @@ namespace BulkyBook.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName("Update")]
-        public IActionResult UpdateSave(Category category)
+        public async Task<IActionResult> UpdateSave(Category category)
         {
-            if (!String.IsNullOrEmpty(category.Name) && _context.Categories.Any(c => c.Name.ToLower() == category.Name.ToLower() && c.Id == category.Id))
+            if (!String.IsNullOrEmpty(category.Name) && (await _categoryServices.IsCategoryNameExistsAsync(category.Name, category.Id)))
             {
                 ModelState.AddModelError("", "Category Name already Exists");
             }
 
             if (ModelState.IsValid)
             {
-                _context.Categories.Update(category);
-                _context.SaveChanges();
+                await _categoryServices.UpdateCategoryAsync(category);
                 TempData["success"] = "Successfully update category";
                 return RedirectToAction("Index");
             }
@@ -89,16 +87,9 @@ namespace BulkyBook.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName("Delete")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var category = _context.Categories.Find(id);
-            if (category == null)
-            {
-                return NotFound();
-            }
-
-            _context.Categories.Remove(category);
-            _context.SaveChanges();
+            await _categoryServices.DeleteCategoryAsync(id);
             TempData["success"] = "Successfully delete category";
             return RedirectToAction("Index");
         }

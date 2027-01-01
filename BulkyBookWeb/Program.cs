@@ -1,3 +1,5 @@
+using BulkyBook.Business.Services;
+using BulkyBook.Business.Services.IServices;
 using BulkyBook.DataAccess.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +17,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")).UseSnakeCaseNamingConvention();
 });
+builder.Services.AddScoped<ICategoryServices, CategoryServices>();
 
 var app = builder.Build();
 
