@@ -1,0 +1,92 @@
+﻿@using BulkyBook.Models
+@model List<Category>
+
+<div class="container-fluid">
+    <div class="card border shadow-sm overflow-hidden">
+        <div class="card-header text-white py-3 px-4 d-flex align-items-center justify-content-between"
+             style="background: linear-gradient(to right, #065f46, #282828, #191414);">
+            <div>
+                <h5 class="mb-0 fw-bold"><i class="bi bi-grid me-2"></i>Categories</h5>
+                <p class="mb-0 small" style="color: #1DB954;">Manage your product categories</p>
+            </div>
+            <a class="btn btn-sm btn-outline-light fw-semibold d-inline-flex align-items-center gap-1"
+               asp-controller="Category" asp-action="Create">
+                <i class="bi bi-plus-lg"></i> New Category
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table-styled">
+                <thead>
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Display Order</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-medium" style="color: #1e293b;">@item.Name</td>
+                            <td><span class="badge bg-light text-dark border">@item.DisplayOrder</span></td>
+                            <td class="text-end">
+                                <a asp-controller="Category" asp-action="Update" asp-route-id="@item.Id"
+                                    class="btn btn-sm btn-outline-success me-1"><i
+                                    class="bi bi-pencil-square me-1"></i>Edit</a>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteCategoryModal"
+                                        data-category-id="@item.Id"
+                                        data-category-name="@item.Name">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<div class="modal fade" id="deleteCategoryModal" tabindex="-1"
+     aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" asp-controller="Category" asp-action="Delete">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="deleteCategoryId" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteCategoryModalLabel">Delete Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete category
+                    <strong id="deleteCategoryName"></strong>?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteCategoryModal = document.getElementById('deleteCategoryModal');
+
+        deleteCategoryModal.addEventListener('show.bs.modal', function (event) {
+            const deleteButton = event.relatedTarget;
+            document.getElementById('deleteCategoryId').value =
+                deleteButton.dataset.categoryId;
+            document.getElementById('deleteCategoryName').textContent =
+                deleteButton.dataset.categoryName;
+        });
+    </script>
+}
